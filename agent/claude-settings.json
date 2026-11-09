@@ -1,8 +1,6 @@
 {
   "env": {},
   "enabledPlugins": {
-    "andrej-karpathy-skills@karpathy-skills": true,
-    "claude-code-setup@claude-plugins-official": true,
     "pyright-lsp@claude-plugins-official": true,
     "rust-analyzer-lsp@claude-plugins-official": true,
     "swift-lsp@claude-plugins-official": true,
@@ -11,12 +9,6 @@
     "codex@openai-codex": true
   },
   "extraKnownMarketplaces": {
-    "karpathy-skills": {
-      "source": {
-        "source": "github",
-        "repo": "forrestchang/andrej-karpathy-skills"
-      }
-    },
     "openai-codex": {
       "source": {
         "source": "github",
