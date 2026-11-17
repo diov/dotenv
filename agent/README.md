@@ -14,8 +14,24 @@ Links:
 | `claude-code-only.md` | `~/.claude/claude-code-only.md` |
 | `claude-settings.json` | `~/.claude/settings.json` |
 | `skills/git-workflow/` | `~/.claude/skills/git-workflow` and `~/.codex/skills/git-workflow` |
+| `hooks/git-guard.sh` | `~/.claude/hooks/git-guard.sh` and `~/.codex/hooks/git-guard.sh` |
+| `codex-git.rules` | `~/.codex/rules/git.rules` |
 
-Then the script runs `rtk init -g --codex` to generate `~/.codex/RTK.md` and the Codex hook. rtk must already be installed by `brew/install.sh`. The Claude Code rtk hook is already in `claude-settings.json`.
+Then the script runs `rtk init -g --codex` to generate `~/.codex/RTK.md` and the Codex hook. rtk must already be installed by `brew/install.sh`. The Claude Code rtk hook is already in `claude-settings.json`. Last, it adds the git guard to `~/.codex/hooks.json`. Trust it once with `/hooks` in Codex.
+
+### Git guard
+
+Rules that a script can check are enforced here, not written in `AGENTS.md`.
+
+| Command | Claude Code | Codex |
+|---|---|---|
+| `git commit` on main/master | `git-guard.sh` denies | `git-guard.sh` denies |
+| `reset --hard`, `clean`, force push, `checkout --` / `checkout .`, `restore` | `git-guard.sh` asks | `codex-git.rules` prompts |
+
+- Codex hooks cannot ask, so Codex prompts through rules instead. Codex rules match by prefix, so `git push origin --force` and `git -C <dir> ...` get through.
+- Claude Code checks permission rules against the command after hooks rewrite it, and rtk rewrites `git` to `rtk git`. That is why the guard is a hook, not a `permissions.ask` rule.
+- The main/master check uses the hook's `cwd`, so `cd other && git commit` is checked against the wrong repo.
+- Test a rules file with `codex execpolicy check --rules codex-git.rules git reset --hard`.
 
 ### Notes
 

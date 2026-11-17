@@ -44,6 +44,10 @@
           {
             "type": "command",
             "command": "rtk hook claude"
+          },
+          {
+            "type": "command",
+            "command": "~/.claude/hooks/git-guard.sh claude"
           }
         ]
       }

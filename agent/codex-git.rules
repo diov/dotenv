@@ -1,0 +1,7 @@
+# Destructive git commands prompt before running. Prefix matching only, so
+# `git push origin --force` and `git -C <dir> ...` slip through.
+prefix_rule(pattern=["git", "reset", "--hard"], decision="prompt")
+prefix_rule(pattern=["git", "clean"], decision="prompt")
+prefix_rule(pattern=["git", "push", ["--force", "-f", "--force-with-lease"]], decision="prompt")
+prefix_rule(pattern=["git", "checkout", ["--", "."]], decision="prompt")
+prefix_rule(pattern=["git", "restore"], decision="prompt")

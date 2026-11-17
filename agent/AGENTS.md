@@ -87,8 +87,7 @@
 
 ## Git
 
-- 不直接提交到 main：在分支上工作，给出 diff 摘要，确认后再合并。
-- 破坏性命令（`git checkout -- <file>`、`reset --hard`、`clean`、强推）执行前先问我；需要保存现场用 stash。
+- 在分支上工作，给出 diff 摘要，确认后再合并。main 上的 commit 和破坏性 git 命令由 hook / Codex rules 拦截确认；需要保存现场用 stash。
 - 提交、开分支或 worktree、合并、整理历史、删分支之前，以及任务收尾时，先读 skill `git-workflow`（原子 commit、worktree、合并与 review、整理历史、收尾清理的规则都在里面）。
 - 长耗时后台任务（全量回测、批处理、全量转译）启动前先问我。
 
