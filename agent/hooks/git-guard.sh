@@ -18,8 +18,29 @@ decide() {
   exit 0
 }
 
+resolve() {
+  local p="${2//[\"\']/}"
+  p="${p/#\~/$HOME}"
+  if [[ "$p" == /* ]]; then echo "$p"; else echo "$1/$p"; fi
+}
+
 if [[ "$cmd" =~ ${git_re}commit([[:space:]]|$) ]]; then
-  branch="$(git -C "${cwd:-.}" branch --show-current 2>/dev/null || true)"
+  # Worktree commits look like `cd <dir> && git commit` or `git -C <dir> commit`;
+  # the hook's cwd is the session's directory, not the repo being committed to.
+  match="${BASH_REMATCH[0]}"
+  dir="${cwd:-$PWD}"
+  before="${cmd%%"$match"*}"
+  cd_re='(^|[;&|(]|[[:space:]])cd[[:space:]]+([^;&|[:space:]]+)'
+  while [[ "$before" =~ $cd_re ]]; do
+    dir="$(resolve "$dir" "${BASH_REMATCH[2]}")"
+    before="${before#*"${BASH_REMATCH[0]}"}"
+  done
+  c_re='-C[[:space:]]+([^[:space:]]+)'
+  while [[ "$match" =~ $c_re ]]; do
+    dir="$(resolve "$dir" "${BASH_REMATCH[1]}")"
+    match="${match#*"${BASH_REMATCH[0]}"}"
+  done
+  branch="$(git -C "$dir" branch --show-current 2>/dev/null || true)"
   if [[ "$branch" == main || "$branch" == master ]]; then
     decide deny "Do not commit on $branch; create a branch first."
   fi

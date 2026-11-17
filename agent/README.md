@@ -30,7 +30,7 @@ Rules that a script can check are enforced here, not written in `AGENTS.md`.
 
 - Codex hooks cannot ask, so Codex prompts through rules instead. Codex rules match by prefix, so `git push origin --force` and `git -C <dir> ...` get through.
 - Claude Code checks permission rules against the command after hooks rewrite it, and rtk rewrites `git` to `rtk git`. That is why the guard is a hook, not a `permissions.ask` rule.
-- The main/master check uses the hook's `cwd`, so `cd other && git commit` is checked against the wrong repo.
+- The main/master check follows `cd <dir>` and `git -C <dir>` in the command, because worktree commits run from the session's directory. A directory written with a shell variable (`cd $WT`) is not expanded, so that commit is not checked.
 - Test a rules file with `codex execpolicy check --rules codex-git.rules git reset --hard`.
 
 ### Notes
