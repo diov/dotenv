@@ -10,7 +10,7 @@ Links:
 
 | File | Target |
 |---|---|
-| `AGENTS.md` | `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md` |
+| `AGENTS.md` | `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md` and `~/.config/amp/AGENTS.md` |
 | `claude-code-only.md` | `~/.claude/claude-code-only.md` |
 | `claude-settings.json` | `~/.claude/settings.json` |
 | `skills/git-workflow/` | `~/.claude/skills/git-workflow` and `~/.codex/skills/git-workflow` |
@@ -35,7 +35,7 @@ Rules that a script can check are enforced here, not written in `AGENTS.md`.
 
 ### Notes
 
-- `AGENTS.md` is shared by Claude Code and Codex. Claude Code does not read a user-level `AGENTS.md`, so it is linked as `~/.claude/CLAUDE.md`. Rules for Claude Code only go in `claude-code-only.md`, which `AGENTS.md` imports with `@~/...`. Codex does not expand `@` imports.
+- `AGENTS.md` is shared by Claude Code, Codex and Amp. Claude Code does not read a user-level `AGENTS.md`, so it is linked as `~/.claude/CLAUDE.md`. Amp reads both `~/.config/amp/AGENTS.md` and `~/.config/AGENTS.md`, so only the first is linked; a file at the second path would load the rules twice. Rules for Claude Code only go in `claude-code-only.md`, which `AGENTS.md` imports with `@~/...`. Codex does not expand `@` imports.
 - Claude Code writes `/config` changes into `claude-settings.json` through the link, so commit them like any other change.
 - This repo is public. Never put API keys in `claude-settings.json`.
 - `~/.codex/config.toml` is not tracked because it contains secrets.
