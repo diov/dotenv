@@ -21,8 +21,8 @@ description: 用户的 Git 工作流规则。在提交、开分支或 worktree�
 ## 合并
 
 - 合并方式（squash / fast-forward）由项目级 `AGENTS.md` 声明；没声明时先问用户，问完写进项目级 `AGENTS.md`。
-- 轻流程：给出 diff 摘要，确认后按项目的合并方式直接合并；Codex review 只在用户要求时做。
-- 重流程：合并回 main 前先对整个分支跑 Codex review（`--base main`），结果按必须修 / 低风险 / 误报分类给用户，修完再合并。fast-forward 合并的项目，合并前在分支上把整个分支压成一个 commit（`git reset --soft $(git merge-base <main> HEAD)` 后重新提交，message 汇总各 commit 标题），再 `git merge --ff-only`。
+- 轻流程：给出 diff 摘要，确认后按项目的合并方式直接合并；代码审查只在用户要求时做。
+- 重流程：合并回 main 前按用户级 `AGENTS.md`「审查 agent」判断是否要做代码审查，要做的修完再合并。fast-forward 合并的项目，合并前在分支上把整个分支压成一个 commit（`git reset --soft $(git merge-base <main> HEAD)` 后重新提交，message 汇总各 commit 标题），再 `git merge --ff-only`。
 - 改写已推送的历史、或从历史里删除内容时，先给出 commit 列表等用户确认。
 
 ## 收尾

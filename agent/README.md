@@ -11,7 +11,6 @@ Links:
 | File | Target |
 |---|---|
 | `AGENTS.md` | `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, `~/.config/amp/AGENTS.md` and `~/.gemini/AGENTS.md` |
-| `claude-code-only.md` | `~/.claude/claude-code-only.md` |
 | `claude-settings.json` | `~/.claude/settings.json` |
 | `skills/git-workflow/` | `~/.claude/skills/git-workflow`, `~/.codex/skills/git-workflow` and `~/.gemini/config/skills/git-workflow` |
 | `hooks/git-guard.sh` | `~/.claude/hooks/git-guard.sh`, `~/.codex/hooks/git-guard.sh` and `~/.gemini/config/hooks/git-guard.sh` |
@@ -36,7 +35,8 @@ Rules that a script can check are enforced here, not written in `AGENTS.md`.
 
 ### Notes
 
-- `AGENTS.md` is shared by Claude Code, Codex, Amp and agy. Claude Code does not read a user-level `AGENTS.md`, so it is linked as `~/.claude/CLAUDE.md`. Amp reads both `~/.config/amp/AGENTS.md` and `~/.config/AGENTS.md`, so only the first is linked; a file at the second path would load the rules twice. Rules for Claude Code only go in `claude-code-only.md`, which `AGENTS.md` imports with `@~/...`. Codex does not expand `@` imports.
+- `AGENTS.md` is shared by Claude Code, Codex, Amp and agy. Claude Code does not read a user-level `AGENTS.md`, so it is linked as `~/.claude/CLAUDE.md`. Amp reads both `~/.config/amp/AGENTS.md` and `~/.config/AGENTS.md`, so only the first is linked; a file at the second path would load the rules twice. Codex does not expand `@` imports, so `AGENTS.md` holds no rule that only works through one.
+- agy is not a reviewer in `AGENTS.md`: in agy 1.5.20, `--mode plan -p` denies every shell command (so no `git diff` or code search) and writes its answer to its own plan file instead of stdout, while the default mode can edit files (tested 2026-11-30).
 - agy reads global rules from `~/.gemini/AGENTS.md`, `~/.gemini/GEMINI.md` and the same names under `~/.gemini/config/`, so only the first is linked. agy does not expand `@` imports either.
 - Claude Code writes `/config` changes into `claude-settings.json` through the link, and agy writes `/hooks` changes into `agy-hooks.json` the same way, so commit them like any other change.
 - This repo is public. Never put API keys in `claude-settings.json`.
