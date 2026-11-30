@@ -34,7 +34,7 @@ Nothing is upgraded: `brew bundle` runs with `--no-upgrade`, `mise install` only
 | `ghostty/` | Ghostty terminal config |
 | `mise/` | Language runtimes (Go, Node, Python, Java, …) and global CLI tools |
 | `rust/` | rustup and the stable toolchain |
-| `agent/` | User-level rules and settings for Claude Code and Codex |
+| `agent/` | User-level rules and settings for Claude Code, Codex, Amp and agy |
 | `handbrake/` | A HandBrake preset. No script: import it in HandBrake via *Presets → Import* |
 
 ## Who manages what

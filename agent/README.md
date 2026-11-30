@@ -10,20 +10,21 @@ Links:
 
 | File | Target |
 |---|---|
-| `AGENTS.md` | `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md` and `~/.config/amp/AGENTS.md` |
+| `AGENTS.md` | `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, `~/.config/amp/AGENTS.md` and `~/.gemini/AGENTS.md` |
 | `claude-code-only.md` | `~/.claude/claude-code-only.md` |
 | `claude-settings.json` | `~/.claude/settings.json` |
-| `skills/git-workflow/` | `~/.claude/skills/git-workflow` and `~/.codex/skills/git-workflow` |
-| `hooks/git-guard.sh` | `~/.claude/hooks/git-guard.sh` and `~/.codex/hooks/git-guard.sh` |
+| `skills/git-workflow/` | `~/.claude/skills/git-workflow`, `~/.codex/skills/git-workflow` and `~/.gemini/config/skills/git-workflow` |
+| `hooks/git-guard.sh` | `~/.claude/hooks/git-guard.sh`, `~/.codex/hooks/git-guard.sh` and `~/.gemini/config/hooks/git-guard.sh` |
+| `agy-hooks.json` | `~/.gemini/config/hooks.json` |
 | `codex-git.rules` | `~/.codex/rules/git.rules` |
 
-Then the script runs `rtk init -g --codex` to generate `~/.codex/RTK.md` and the Codex hook. rtk must already be installed by `brew/install.sh`. The Claude Code rtk hook is already in `claude-settings.json`. Last, it adds the git guard to `~/.codex/hooks.json`. Trust it once with `/hooks` in Codex.
+Then the script runs `rtk init -g --codex` to generate `~/.codex/RTK.md` and the Codex hook, and `rtk init -g --agent antigravity` to generate the agy plugin `~/.gemini/config/plugins/rtk/`. rtk must already be installed by `brew/install.sh`. The Claude Code rtk hook is already in `claude-settings.json`. Last, it adds the git guard to `~/.codex/hooks.json`. Trust it once with `/hooks` in Codex.
 
 ### Git guard
 
 Rules that a script can check are enforced here, not written in `AGENTS.md`.
 
-| Command | Claude Code | Codex |
+| Command | Claude Code, agy | Codex |
 |---|---|---|
 | `git commit` on main/master | `git-guard.sh` denies | `git-guard.sh` denies |
 | `reset --hard`, `clean`, force push, `checkout --` / `checkout .`, `restore` | `git-guard.sh` asks | `codex-git.rules` prompts |
@@ -35,8 +36,9 @@ Rules that a script can check are enforced here, not written in `AGENTS.md`.
 
 ### Notes
 
-- `AGENTS.md` is shared by Claude Code, Codex and Amp. Claude Code does not read a user-level `AGENTS.md`, so it is linked as `~/.claude/CLAUDE.md`. Amp reads both `~/.config/amp/AGENTS.md` and `~/.config/AGENTS.md`, so only the first is linked; a file at the second path would load the rules twice. Rules for Claude Code only go in `claude-code-only.md`, which `AGENTS.md` imports with `@~/...`. Codex does not expand `@` imports.
-- Claude Code writes `/config` changes into `claude-settings.json` through the link, so commit them like any other change.
+- `AGENTS.md` is shared by Claude Code, Codex, Amp and agy. Claude Code does not read a user-level `AGENTS.md`, so it is linked as `~/.claude/CLAUDE.md`. Amp reads both `~/.config/amp/AGENTS.md` and `~/.config/AGENTS.md`, so only the first is linked; a file at the second path would load the rules twice. Rules for Claude Code only go in `claude-code-only.md`, which `AGENTS.md` imports with `@~/...`. Codex does not expand `@` imports.
+- agy reads global rules from `~/.gemini/AGENTS.md`, `~/.gemini/GEMINI.md` and the same names under `~/.gemini/config/`, so only the first is linked. agy does not expand `@` imports either.
+- Claude Code writes `/config` changes into `claude-settings.json` through the link, and agy writes `/hooks` changes into `agy-hooks.json` the same way, so commit them like any other change.
 - This repo is public. Never put API keys in `claude-settings.json`.
 - `~/.codex/config.toml` is not tracked because it contains secrets.
 - Plugins listed in `claude-settings.json` may need `/plugin install` on a new machine (unverified).

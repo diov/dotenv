@@ -5,20 +5,26 @@ source "$(cd "$(dirname "$0")/.." && pwd)/common.sh"
 link "$DOTENV/agent/AGENTS.md" "$HOME/.claude/CLAUDE.md"
 link "$DOTENV/agent/AGENTS.md" "$HOME/.codex/AGENTS.md"
 link "$DOTENV/agent/AGENTS.md" "$HOME/.config/amp/AGENTS.md"
+link "$DOTENV/agent/AGENTS.md" "$HOME/.gemini/AGENTS.md"
 link "$DOTENV/agent/claude-code-only.md" "$HOME/.claude/claude-code-only.md"
 link "$DOTENV/agent/claude-settings.json" "$HOME/.claude/settings.json"
 link "$DOTENV/agent/skills/git-workflow" "$HOME/.claude/skills/git-workflow"
 link "$DOTENV/agent/skills/git-workflow" "$HOME/.codex/skills/git-workflow"
+link "$DOTENV/agent/skills/git-workflow" "$HOME/.gemini/config/skills/git-workflow"
 link "$DOTENV/agent/hooks/git-guard.sh" "$HOME/.claude/hooks/git-guard.sh"
 link "$DOTENV/agent/hooks/git-guard.sh" "$HOME/.codex/hooks/git-guard.sh"
+link "$DOTENV/agent/hooks/git-guard.sh" "$HOME/.gemini/config/hooks/git-guard.sh"
+link "$DOTENV/agent/agy-hooks.json" "$HOME/.gemini/config/hooks.json"
 link "$DOTENV/agent/codex-git.rules" "$HOME/.codex/rules/git.rules"
 
 if ! command -v rtk >/dev/null; then
   echo "error: rtk not found, run brew/install.sh first" >&2
   exit 1
 fi
-# The Claude Code rtk hook already lives in claude-settings.json; only Codex needs init.
+# The Claude Code rtk hook already lives in claude-settings.json; Codex and agy need init.
 rtk init -g --codex
+# Writes its own plugin under ~/.gemini/config/plugins/rtk, separate from agy-hooks.json.
+rtk init -g --agent antigravity
 
 # rtk owns ~/.codex/hooks.json, so merge the guard into it instead of linking.
 guard="$HOME/.codex/hooks/git-guard.sh codex"
