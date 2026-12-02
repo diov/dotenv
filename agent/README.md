@@ -12,12 +12,30 @@ Links:
 |---|---|
 | `AGENTS.md` | `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, `~/.config/amp/AGENTS.md` and `~/.gemini/AGENTS.md` |
 | `claude-settings.json` | `~/.claude/settings.json` |
-| `skills/git-workflow/` | `~/.claude/skills/git-workflow`, `~/.codex/skills/git-workflow` and `~/.gemini/config/skills/git-workflow` |
+| `skills/git-workflow/` | `~/.agents/skills/git-workflow` (see [Skills](#skills)) |
 | `hooks/git-guard.sh` | `~/.claude/hooks/git-guard.sh`, `~/.codex/hooks/git-guard.sh` and `~/.gemini/config/hooks/git-guard.sh` |
 | `agy-hooks.json` | `~/.gemini/config/hooks.json` |
 | `codex-git.rules` | `~/.codex/rules/git.rules` |
 
 Then the script runs `rtk init -g --codex` to generate `~/.codex/RTK.md` and the Codex hook, and `rtk init -g --agent antigravity` to generate the agy plugin `~/.gemini/config/plugins/rtk/`. rtk must already be installed by `brew/install.sh`. The Claude Code rtk hook is already in `claude-settings.json`. Last, it adds the git guard to `~/.codex/hooks.json`. Trust it once with `/hooks` in Codex.
+
+### Skills
+
+Every skill lives once in `~/.agents/skills`, and each agent reads it from there:
+
+| Agent | How |
+|---|---|
+| Codex | Reads `~/.agents/skills` natively. `~/.codex/skills` keeps only Codex's own `.system/`. |
+| Amp | Reads `~/.agents/skills` natively (see `amp.skills.disableGlobalAgentsSkills` in `amp --help`). |
+| agy | `~/.gemini/config/skills` is a link to `~/.agents/skills`. |
+| Claude Code | Does not read `~/.agents/skills`. `install.sh` links each skill into `~/.claude/skills/` and removes dangling links there. The directory itself is not linked because the Claude app keeps Claude-only skills in `~/.claude/skills/synced/`. |
+
+Install new skills into `~/.agents/skills` only, then rerun `install.sh` so Claude Code sees them:
+
+- [skills CLI](https://github.com/vercel-labs/skills): `npx skills add <repo> -g -a codex`. Its lock file `~/.agents/.skill-lock.json` drives `npx skills update -g`.
+- Android CLI: `android skills add <id> --agent=common`. Without `--agent` it writes a copy into every agent directory it detects.
+
+If an installer still writes a real copy into `~/.claude/skills`, `install.sh` moves it to `<name>.backup` before linking. Delete that backup, or Claude Code loads the skill twice.
 
 ### Git guard
 

@@ -7,9 +7,20 @@ link "$DOTENV/agent/AGENTS.md" "$HOME/.codex/AGENTS.md"
 link "$DOTENV/agent/AGENTS.md" "$HOME/.config/amp/AGENTS.md"
 link "$DOTENV/agent/AGENTS.md" "$HOME/.gemini/AGENTS.md"
 link "$DOTENV/agent/claude-settings.json" "$HOME/.claude/settings.json"
-link "$DOTENV/agent/skills/git-workflow" "$HOME/.claude/skills/git-workflow"
-link "$DOTENV/agent/skills/git-workflow" "$HOME/.codex/skills/git-workflow"
-link "$DOTENV/agent/skills/git-workflow" "$HOME/.gemini/config/skills/git-workflow"
+link "$DOTENV/agent/skills/git-workflow" "$HOME/.agents/skills/git-workflow"
+link "$HOME/.agents/skills" "$HOME/.gemini/config/skills"
+# ~/.claude/skills also holds the app-managed synced/ with Claude-only skills,
+# so link each shared skill instead of the whole directory.
+for skill in "$HOME"/.agents/skills/*/; do
+  skill="${skill%/}"
+  link "$skill" "$HOME/.claude/skills/$(basename "$skill")"
+done
+for dst in "$HOME"/.claude/skills/*; do
+  if [ -L "$dst" ] && [ ! -e "$dst" ]; then
+    rm "$dst"
+    echo "unlink: $dst"
+  fi
+done
 link "$DOTENV/agent/hooks/git-guard.sh" "$HOME/.claude/hooks/git-guard.sh"
 link "$DOTENV/agent/hooks/git-guard.sh" "$HOME/.codex/hooks/git-guard.sh"
 link "$DOTENV/agent/hooks/git-guard.sh" "$HOME/.gemini/config/hooks/git-guard.sh"

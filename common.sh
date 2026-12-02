@@ -9,7 +9,7 @@ if [ -x /opt/homebrew/bin/brew ]; then
 fi
 export PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:$HOME/.cargo/bin:$PATH"
 
-# link <src> <dst>: make dst a symlink to src (an absolute path in this repo).
+# link <src> <dst>: make dst a symlink to src (an absolute path).
 link() {
   local src="$1" dst="$2"
   mkdir -p "$(dirname "$dst")"
