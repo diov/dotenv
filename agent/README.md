@@ -16,6 +16,7 @@ Links:
 | `hooks/git-guard.sh` | `~/.claude/hooks/git-guard.sh`, `~/.codex/hooks/git-guard.sh` and `~/.gemini/config/hooks/git-guard.sh` |
 | `agy-hooks.json` | `~/.gemini/config/hooks.json` |
 | `codex-git.rules` | `~/.codex/rules/git.rules` |
+| `bin/agent-run` | `~/.local/bin/agent-run` (see [Reviewer agents](#reviewer-agents)) |
 
 Then the script runs `rtk init -g --codex` to generate `~/.codex/RTK.md` and the Codex hook, and `rtk init -g --agent antigravity` to generate the agy plugin `~/.gemini/config/plugins/rtk/`. rtk must already be installed by `brew/install.sh`. The Claude Code rtk hook is already in `claude-settings.json`. Last, it adds the git guard to `~/.codex/hooks.json`. Trust it once with `/hooks` in Codex.
 
@@ -51,10 +52,23 @@ Rules that a script can check are enforced here, not written in `AGENTS.md`.
 - The main/master check follows `cd <dir>` and `git -C <dir>` in the command, because worktree commits run from the session's directory. A directory written with a shell variable (`cd $WT`) is not expanded, so that commit is not checked.
 - Test a rules file with `codex execpolicy check --rules codex-git.rules git reset --hard`.
 
+### Reviewer agents
+
+`AGENTS.md` names no agent. Whichever agent the session runs in is the lead; it starts reviewers with `agent-run <agent> <role> <out-file> <inputs...>`, which holds every agent-specific flag. Role prompts live in `review-prompts/`. Adding an agent means a new branch in `agent-run`'s `run()`, not a rule change.
+
+| Agent | `plan-review` (read-only) | `verify`, `code-review` (may run the project) |
+|---|---|---|
+| `claude` | `--permission-mode plan` | `--permission-mode auto` |
+| `codex` | `-s read-only` | `-s workspace-write` |
+| `agy` | refused | `--mode auto` |
+
+- `code-review` may run the project because a finding counts only with a quoted rule or a reproduction it actually ran.
+- agy cannot be a read-only reviewer: in agy 1.5.20, `--mode plan -p` denies every shell command (so no `git diff` or code search) and writes its answer to its own plan file instead of stdout (tested 2026-11-30).
+- The prompts tell the reviewer not to edit the repo; `agent-run` compares `git status` before and after and warns when the working tree changed.
+
 ### Notes
 
 - `AGENTS.md` is shared by Claude Code, Codex, Amp and agy. Claude Code does not read a user-level `AGENTS.md`, so it is linked as `~/.claude/CLAUDE.md`. Amp reads both `~/.config/amp/AGENTS.md` and `~/.config/AGENTS.md`, so only the first is linked; a file at the second path would load the rules twice. Codex does not expand `@` imports, so `AGENTS.md` holds no rule that only works through one.
-- agy is not a reviewer in `AGENTS.md`: in agy 1.5.20, `--mode plan -p` denies every shell command (so no `git diff` or code search) and writes its answer to its own plan file instead of stdout, while the default mode can edit files (tested 2026-11-30).
 - agy reads global rules from `~/.gemini/AGENTS.md`, `~/.gemini/GEMINI.md` and the same names under `~/.gemini/config/`, so only the first is linked. agy does not expand `@` imports either.
 - Claude Code writes `/config` changes into `claude-settings.json` through the link, and agy writes `/hooks` changes into `agy-hooks.json` the same way, so commit them like any other change.
 - This repo is public. Never put API keys in `claude-settings.json`.

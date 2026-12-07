@@ -25,6 +25,7 @@ link "$DOTENV/agent/hooks/git-guard.sh" "$HOME/.claude/hooks/git-guard.sh"
 link "$DOTENV/agent/hooks/git-guard.sh" "$HOME/.codex/hooks/git-guard.sh"
 link "$DOTENV/agent/hooks/git-guard.sh" "$HOME/.gemini/config/hooks/git-guard.sh"
 link "$DOTENV/agent/agy-hooks.json" "$HOME/.gemini/config/hooks.json"
+link "$DOTENV/agent/bin/agent-run" "$HOME/.local/bin/agent-run"
 link "$DOTENV/agent/codex-git.rules" "$HOME/.codex/rules/git.rules"
 
 if ! command -v rtk >/dev/null; then

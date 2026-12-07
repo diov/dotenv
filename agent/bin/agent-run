@@ -1,0 +1,87 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+prompts="$(cd "$(dirname "$(readlink -f "$0")")/../review-prompts" && pwd)"
+
+usage() {
+  cat <<'EOF'
+usage: agent-run <agent> <role> <out-file> <inputs...>
+
+Runs <agent> headless with the <role> prompt and writes its answer to <out-file>.
+
+agents: claude, codex, agy
+roles:
+  plan-review <plan-file>               read-only
+  verify      <plan-file> <branch>      may run the project
+  code-review <bar-file> <diff-range>   may run the project, to reproduce findings
+
+agy cannot run plan-review: its read-only plan mode denies every shell command.
+EOF
+}
+
+if [[ "${1:-}" == -h || "${1:-}" == --help ]]; then
+  usage
+  exit 0
+fi
+if (($# < 4)); then
+  usage >&2
+  exit 2
+fi
+agent="$1" role="$2" out="$3"
+shift 3
+
+need_file() {
+  if [[ ! -f "$1" ]]; then
+    echo "agent-run: no such file: $1" >&2
+    exit 2
+  fi
+}
+
+case "$role:$#" in
+  plan-review:1)
+    need_file "$1"
+    inputs="计划文件：$1"
+    mode=read
+    ;;
+  verify:2)
+    need_file "$1"
+    inputs="计划文件：$1"$'\n'"分支：$2"
+    mode=exec
+    ;;
+  code-review:2)
+    need_file "$1"
+    inputs="标准文件：$1"$'\n'"diff 范围：$2"
+    mode=exec
+    ;;
+  *)
+    usage >&2
+    exit 2
+    ;;
+esac
+prompt="$(cat "$prompts/$role.md")"$'\n\n'"$inputs"
+
+run() {
+  case "$agent:$mode" in
+    claude:read) claude -p "$prompt" --permission-mode plan --no-session-persistence >"$out" ;;
+    claude:exec) claude -p "$prompt" --permission-mode auto --no-session-persistence >"$out" ;;
+    codex:read) codex exec -s read-only --ephemeral -o "$out" "$prompt" ;;
+    codex:exec) codex exec -s workspace-write --ephemeral -o "$out" "$prompt" ;;
+    agy:exec) agy -p "$prompt" --mode auto >"$out" ;;
+    agy:read)
+      echo "agent-run: agy cannot run $role, its read-only plan mode denies every shell command" >&2
+      return 2
+      ;;
+    *)
+      echo "agent-run: unknown agent: $agent" >&2
+      return 2
+      ;;
+  esac
+}
+
+before="$(git status --porcelain 2>/dev/null || true)"
+status=0
+run || status=$?
+if [[ "$(git status --porcelain 2>/dev/null || true)" != "$before" ]]; then
+  echo "agent-run: warning: the working tree changed during the run, check git status" >&2
+fi
+exit "$status"
