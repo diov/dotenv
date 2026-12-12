@@ -11,8 +11,8 @@ input="$(cat)"
 cmd="$(jq -r '.tool_input.command // .toolCall.args.CommandLine | if type == "array" then join(" ") else . // "" end' <<<"$input")"
 cwd="$(jq -r '.cwd // empty' <<<"$input")"
 
-# Matches `git`, optionally behind rtk, followed by global options such as -C <dir>.
-git_re='(^|[;&|(]|[[:space:]])(rtk[[:space:]]+)?git([[:space:]]+-[Cc][[:space:]]+[^[:space:]]+)*[[:space:]]+'
+# Matches `git` followed by global options such as -C <dir>.
+git_re='(^|[;&|(]|[[:space:]])git([[:space:]]+-[Cc][[:space:]]+[^[:space:]]+)*[[:space:]]+'
 
 decide() {
   if [[ "$agent" == agy ]]; then

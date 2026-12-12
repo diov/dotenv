@@ -28,18 +28,9 @@ link "$DOTENV/agent/agy-hooks.json" "$HOME/.gemini/config/hooks.json"
 link "$DOTENV/agent/bin/agent-run" "$HOME/.local/bin/agent-run"
 link "$DOTENV/agent/codex-git.rules" "$HOME/.codex/rules/git.rules"
 
-if ! command -v rtk >/dev/null; then
-  echo "error: rtk not found, run brew/install.sh first" >&2
-  exit 1
-fi
-# The Claude Code rtk hook already lives in claude-settings.json; Codex and agy need init.
-rtk init -g --codex
-# Writes its own plugin under ~/.gemini/config/plugins/rtk, separate from agy-hooks.json.
-rtk init -g --agent antigravity
-
-# rtk owns ~/.codex/hooks.json, so merge the guard into it instead of linking.
 guard="$HOME/.codex/hooks/git-guard.sh codex"
 hooks="$HOME/.codex/hooks.json"
+[ -f "$hooks" ] || echo '{"hooks": {"PreToolUse": []}}' >"$hooks"
 if ! jq -e --arg c "$guard" '[.. | .command? // empty] | index($c)' "$hooks" >/dev/null; then
   jq --arg c "$guard" '.hooks.PreToolUse += [{matcher: "Bash", hooks: [{type: "command", command: $c}]}]' \
     "$hooks" >"$hooks.tmp" && mv "$hooks.tmp" "$hooks"

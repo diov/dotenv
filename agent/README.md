@@ -18,7 +18,7 @@ Links:
 | `codex-git.rules` | `~/.codex/rules/git.rules` |
 | `bin/agent-run` | `~/.local/bin/agent-run` (see [Reviewer agents](#reviewer-agents)) |
 
-Then the script runs `rtk init -g --codex` to generate `~/.codex/RTK.md` and the Codex hook, and `rtk init -g --agent antigravity` to generate the agy plugin `~/.gemini/config/plugins/rtk/`. rtk must already be installed by `brew/install.sh`. The Claude Code rtk hook is already in `claude-settings.json`. Last, it adds the git guard to `~/.codex/hooks.json`. Trust it once with `/hooks` in Codex.
+Then the script adds the git guard to `~/.codex/hooks.json`, creating the file if needed. Trust it once with `/hooks` in Codex.
 
 ### Skills
 
@@ -48,7 +48,6 @@ Rules that a script can check are enforced here, not written in `AGENTS.md`.
 | `reset --hard`, `clean`, force push, `checkout --` / `checkout .`, `restore` | `git-guard.sh` asks | `codex-git.rules` prompts |
 
 - Codex hooks cannot ask, so Codex prompts through rules instead. Codex rules match by prefix, so `git push origin --force` and `git -C <dir> ...` get through.
-- Claude Code checks permission rules against the command after hooks rewrite it, and rtk rewrites `git` to `rtk git`. That is why the guard is a hook, not a `permissions.ask` rule.
 - The main/master check follows `cd <dir>` and `git -C <dir>` in the command, because worktree commits run from the session's directory. A directory written with a shell variable (`cd $WT`) is not expanded, so that commit is not checked.
 - Test a rules file with `codex execpolicy check --rules codex-git.rules git reset --hard`.
 
