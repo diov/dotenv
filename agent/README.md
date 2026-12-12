@@ -48,6 +48,7 @@ Rules that a script can check are enforced here, not written in `AGENTS.md`.
 | `reset --hard`, `clean`, force push, `checkout --` / `checkout .`, `restore` | `git-guard.sh` asks | `codex-git.rules` prompts |
 
 - Codex hooks cannot ask, so Codex prompts through rules instead. Codex rules match by prefix, so `git push origin --force` and `git -C <dir> ...` get through.
+- The guard is a hook, not `permissions.ask` rules, because the main/master check needs the current branch, and one script keeps the rules shared with agy. Prefix rules also miss forms like `git -C <dir> push --force`.
 - The main/master check follows `cd <dir>` and `git -C <dir>` in the command, because worktree commits run from the session's directory. A directory written with a shell variable (`cd $WT`) is not expanded, so that commit is not checked.
 - Test a rules file with `codex execpolicy check --rules codex-git.rules git reset --hard`.
 
