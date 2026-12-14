@@ -65,6 +65,7 @@ Rules that a script can check are enforced here, not written in `AGENTS.md`.
 
 - `code-review` may run the project because a finding counts only with a quoted rule or a reproduction it actually ran.
 - agy cannot be a read-only reviewer: in agy 1.5.20, `--mode plan -p` denies every shell command (so no `git diff` or code search) and writes its answer to its own plan file instead of stdout (tested 2026-11-30).
+- Headless codex cannot get approval to leave its sandbox, which blocks listening on ports, the network and a default Chromium launch. `agent-run` appends `review-prompts/codex-sandbox.md` to codex's `verify` and `code-review` prompts: it says how to view pages without a server (`--single-process` Chromium, `context.route` onto a static build) and that sandbox failures are not findings. claude and agy have no such sandbox, so they do not get it (tested with `codex sandbox -P :workspace`, codex-cli 0.177.4, Playwright 1.61.1, 2026-12-14).
 - The prompts tell the reviewer not to edit the repo; `agent-run` compares `git status` before and after and warns when the working tree changed.
 
 ### Notes

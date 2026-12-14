@@ -59,6 +59,9 @@ case "$role:$#" in
     ;;
 esac
 prompt="$(cat "$prompts/$role.md")"$'\n\n'"$inputs"
+if [[ "$agent:$mode" == codex:exec ]]; then
+  prompt+=$'\n\n'"$(cat "$prompts/codex-sandbox.md")"
+fi
 
 run() {
   case "$agent:$mode" in
