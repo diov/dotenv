@@ -17,6 +17,7 @@ Links:
 | `agy-hooks.json` | `~/.gemini/config/hooks.json` |
 | `codex-git.rules` | `~/.codex/rules/git.rules` |
 | `bin/agent-run` | `~/.local/bin/agent-run` (see [Reviewer agents](#reviewer-agents)) |
+| ChatGPT.app's `Contents/Resources/codex-cli/bin/codex` | `~/.local/bin/codex`. Without the app the link dangles and `codex` is command not found. |
 
 Then the script adds the git guard to `~/.codex/hooks.json`, creating the file if needed. Trust it once with `/hooks` in Codex.
 
